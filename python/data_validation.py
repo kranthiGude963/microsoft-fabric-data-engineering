@@ -1,32 +1,51 @@
 
+
 import pandas as pd
+from pathlib import Path
 
-# Fictional sample order data
-orders = {
-    "OrderID": ["ORD1001", "ORD1002", "ORD1003", "ORD1003"],
-    "CustomerID": ["CUS001", "CUS002", "CUS003", "CUS003"],
-    "OrderAmount": [1500.00, 2500.00, 3200.00, 3200.00]
-}
+# Load fictional sample data
+file_path = (
+    Path(__file__).resolve().parent.parent
+    / "sample-data"
+    / "sample_orders.csv"
+)
 
-df = pd.DataFrame(orders)
+df = pd.read_csv(file_path)
 
-# Check missing values
-print("Missing values:")
+print("GLOBAL ORDER DATA VALIDATION")
+print("-" * 40)
+
+# 1. Total records
+print("Total records:", len(df))
+
+# 2. Check missing values
+print("\nMissing values:")
 print(df.isnull().sum())
 
-# Check duplicate order IDs
-duplicates = df[df.duplicated(subset=["OrderID"], keep=False)]
+# 3. Check duplicate order IDs
+duplicates = df[df.duplicated("OrderID", keep=False)]
 
-print("\nDuplicate orders:")
+print("\nDuplicate order records:")
 print(duplicates)
 
-# Check invalid order amounts
-invalid_amounts = df[df["OrderAmount"] <= 0]
+# 4. Validate quantities
+invalid_quantity = df[df["Quantity"] <= 0]
 
-print("\nInvalid amounts:")
-print(invalid_amounts)
+print("\nInvalid quantities:")
+print(invalid_quantity)
 
-# Summary
-print("\nTotal records:", len(df))
+# 5. Calculate order value
+df["OrderValue"] = df["Quantity"] * df["UnitPrice"]
+
+print("\nOrder value by source system:")
+print(
+    df.groupby("SourceSystem")["OrderValue"]
+    .sum()
+)
+
+# 6. Overall order value
+print("\nTotal order value:", df["OrderValue"].sum())
+
+# 7. Unique order count
 print("Unique orders:", df["OrderID"].nunique())
-print("Total order value:", df["OrderAmount"].sum())
+
